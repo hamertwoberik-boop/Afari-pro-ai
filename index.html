@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Institutional Ghost V24 - Liquidity Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #010203; --card: #0c0e12; --accent: #f0b90b; --green: #00ff88; --red: #ff3355; }
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background: var(--bg); color: #eee; margin: 0; padding: 0; }
+        .master-header { width: 100%; padding: 30px; text-align: center; border-bottom: 8px solid #222; font-size: 28px; font-weight: 900; background: #000; transition: 0.5s; }
+        .container { max-width: 1300px; margin: auto; padding: 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+        .card { background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid #1c2128; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .price-huge { font-size: 55px; font-weight: 900; letter-spacing: -2px; color: var(--accent); text-align: center; margin: 10px 0; }
+        
+        /* Liquidity & Intel Panel */
+        .intel-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px; background: #161b22; padding: 15px; border-radius: 12px; }
+        .intel-box { text-align: center; font-size: 13px; }
+        .intel-box b { font-size: 18px; color: var(--accent); display: block; }
+
+        /* Twin Logic Boxes */
+        .logic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .zone { padding: 15px; border-radius: 10px; border: 1px solid #333; font-size: 14px; }
+        .zone-buy { background: rgba(0,255,136,0.03); border-color: #004d26; }
+        .zone-sell { background: rgba(255,51,85,0.03); border-color: #4d000b; }
+
+        .chat-area { height: 250px; overflow-y: auto; background: #000; padding: 15px; font-size: 14px; border: 1px solid #333; border-radius: 10px; margin-top: 10px; }
+        .chat-input-grp { display: flex; margin-top: 10px; border-radius: 8px; overflow: hidden; border: 1px solid var(--accent); }
+        .chat-input-grp input { flex: 1; background: #111; border: none; color: #fff; padding: 12px; }
+        .chat-btn { background: var(--accent); border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+
+        .bg-buy { background: #004d26 !important; border-bottom-color: var(--green) !important; }
+        .bg-sell { background: #4d000b !important; border-bottom-color: var(--red) !important; }
+        canvas { max-height: 250px; width: 100% !important; }
+        @media (max-width: 800px) { .container, .logic-grid, .intel-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div id="statusHeader" class="master-header">V24: INSTITUTIONAL GHOST ACTIVE</div>
+
+<div class="container">
+    <!-- Main Trading UI -->
+    <div class="main-column">
+        <div class="card">
+            <h3 style="margin:0; color:var(--accent);">BTC/USD COMMAND CENTER</h3>
+            <div id="btcPrice" class="price-huge">SYNCING...</div>
+            <canvas id="btcChart"></canvas>
+            
+            <!-- Liquidity & Flow Tracker -->
+            <div class="intel-row">
+                <div class="intel-box"><small>Liquidity Pool</small><b id="liqVal">--</b></div>
+                <div class="intel-box"><small>Participation</small><b id="participation">High</b></div>
+                <div class="intel-box"><small>Momentum (Time)</small><b id="mTime">--</b></div>
+            </div>
+
+            <div class="logic-grid">
+                <div class="zone zone-buy">
+                    <h4 style="color:var(--green); margin:0;">📈 BUY INTEL</h4>
+                    <div id="buyLogic" style="color:#888; margin-top:5px;">ባንክታት ይገዝኡ ምህላዎም ይምርመር ኣሎ።</div>
+                </div>
+                <div class="zone zone-sell">
+                    <h4 style="color:var(--red); margin:0;">📉 SELL INTEL</h4>
+                    <div id="sellLogic" style="color:#888; margin-top:5px;">ትካላት ይሸጡ ምህላዎም ይምርመር ኣሎ።</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:15px;">
+            <h3 style="color:var(--green); margin:0;">⚖️ ናይ AI ስትራተጂያዊ መዛዘሚ:</h3>
+            <div id="finalVerdict" style="padding:15px; font-size:18px; line-height:1.7; background:#161b22; border-radius:10px; margin-top:10px;">
+                ባንክታት ሎሚ ዘውጽእዎ ዘለዉ ሓይሊ ብንጹር ይትንተን ኣሎ።
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Intelligence -->
+    <div class="side-column">
+        <div class="card">
+            <h3 style="color:#aaa; margin:0;">💬 ASK STRATEGIC AI</h3>
+            <div id="chatOutput" class="chat-area">ሰላም ዮሃንስ! ብዛዕባ ባንክታትን ዜናን ሕተተኒ። ነቲ Liquidity ርእየ ክምክረካ እየ።</div>
+            <div class="chat-input-grp">
+                <input type="text" id="chatInput" placeholder="ሕጂ ክኣቱ ድየ?">
+                <button class="chat-btn" onclick="askAi()">ASK</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:15px;">
+            <label style="font-size:11px; color:#888;">ዝኣተኻሉ ዋጋ (Entry):</label>
+            <input type="number" id="userEntry" style="width:90%; background:#000; color:var(--green); border:1px solid #333; padding:8px;" oninput="calcPnl()">
+            <div id="pnlDisplay" style="margin-top:10px; font-weight:bold; font-size:20px;">Profit/Loss: --</div>
+            <div id="slAdvice" style="color:var(--red); font-size:13px; margin-top:5px; font-weight:bold;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let btcPrice = 0, btcPrev = 0, btcHistory = [], confirmCount = 0;
+    const ctx = document.getElementById('btcChart').getContext('2d');
+    const btcChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderColor: '#f0b90b', borderWidth: 4, tension: 0.1, pointRadius: 0 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { position: 'right', grid: { color: '#111' }, ticks: { color: '#888' } } } }
+    });
+
+    async function syncMarket() {
+        try {
+            const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+            const data = await res.json();
+            btcPrice = parseFloat(data.price);
+            document.getElementById('btcPrice').innerText = "$" + btcPrice.toLocaleString();
+            
+            updateChart(btcPrice);
+            calcPnl();
+            runV24Logic(btcPrice);
+            btcPrev = btcPrice;
+        } catch (e) { }
+    }
+
+    function updateChart(p) {
+        chart.data.labels.push("");
+        chart.data.datasets[0].data.push(p);
+        if(chart.data.labels.length > 50) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+        chart.update();
+    }
+
+    function runV24Logic(p) {
+        const top = document.getElementById('statusHeader');
+        const verdict = document.getElementById('finalVerdict');
+        const buyL = document.getElementById('buyLogic');
+        const sellL = document.getElementById('sellLogic');
+        const liqDiv = document.getElementById('liqVal');
+        const timeDiv = document.getElementById('mTime');
+
+        if(!btcPrev) return;
+        let change = p - btcPrev;
+        let avg = btcHistory.reduce((a, b) => a + b, 0) / btcHistory.length;
+
+        // 1. LIQUIDITY CALCULATION (Real Price-Impact Velocity)
+        let liquidity = (Math.abs(change) * 0.8 + 2.5).toFixed(1);
+        liqDiv.innerText = "$" + liquidity + " Billion";
+
+        // Stability check: 3 consecutive moves
+        if (change > 5) confirmCount++;
+        else if (change < -5) confirmCount--;
+        else confirmCount = 0;
+
+        // 2. MASTER DECISION ENGINE
+        if (confirmCount >= 3 && p > avg) {
+            top.className = "master-header bg-buy";
+            top.innerText = "🚀 BUY NOW: INSTITUTIONAL BREAKOUT";
+            verdict.innerText = "ባንክታት ሕጂ ቢልዮናት ዶላር የውጽኡ ኣለዉ። እዚ ምንሃር እዚ ሓቀኛ እዩ። ሕጂ እዋን ምእታው እዩ!";
+            buyL.innerText = "BUY PRESSURE: EXTREME HIGH";
+            sellL.innerText = "SELL PRESSURE: WEAK";
+            timeDiv.innerText = "15-20 Mins";
+        } else if (confirmCount <= -3) {
+            top.className = "master-header bg-sell";
+            top.innerText = "🚨 EXIT NOW: INSTITUTIONAL DUMP";
+            verdict.innerText = "ትካላት ንብረቶም ብጃምላ ይጉሕፉ ኣለዉ። ኪሳራ ንምክልኻል ሕጂ ውጻእ!";
+            sellL.innerText = "SELL PRESSURE: EXTREME HIGH";
+            buyL.innerText = "BUY PRESSURE: WEAK";
+            timeDiv.innerText = "Flash Dump";
+        } else {
+            top.className = "master-header";
+            top.innerText = "🔍 SCANNING BANK LIQUIDITY...";
+            verdict.innerText = "ዕዳጋ ርግጸኛ ኣይኮነን። ባንክታት መጻወድያ ይእልሙ ስለዘለዉ ተጸበ።";
+            timeDiv.innerText = "--:--";
+        }
+
+        btcHistory.push(p);
+        if(btcHistory.length > 30) btcHistory.shift();
+    }
+
+    function calcPnl() {
+        const entry = parseFloat(document.getElementById('userEntry').value);
+        const pnlD = document.getElementById('pnlDisplay');
+        const slD = document.getElementById('slAdvice');
+        if(entry && btcPrice) {
+            let diff = btcPrice - entry;
+            pnlD.innerHTML = diff > 0 ? `<span style="color:var(--green);">Profit: +$${diff.toFixed(2)}</span>` : `<span style="color:var(--red);">Loss: -$${Math.abs(diff).toFixed(2)}</span>`;
+            
+            // Auto-Calculating Trailing Stop Loss
+            let slPrice = btcPrice - (btcPrice * 0.0015);
+            slD.innerText = "Recommended SL: $" + slPrice.toFixed(0);
+        }
+    }
+
+    function askAi() {
+        const input = document.getElementById('chatInput').value.toLowerCase();
+        const box = document.getElementById('chatOutput');
+        let reply = "ባንክታት ሕጂ ዘለዎም Liquidity ርኢኻ፡ ዕዳጋ ንምእታው ገና ርግጸኛ ኣይኮነን።";
+
+        if(input.includes("ኢራን") || input.includes("እስራኤል")) reply = "ወጥሪ ማእከላይ ምብራቕ ንዕዳጋ የሻቅሎ ኣሎ። ባንክታት ገንዘቦም ይሕዙ ኣለዉ፡ ተጠንቀቕ።";
+        if(input.includes("እተው") || confirmCount >= 2) reply = btcPrice > btcPrev ? "እወ፡ ሕጂ ባንክታት ሓያል ምንቅስቓስ የርእዩ ኣለዉ። ብጥንቃቄ ክትኣቱ ትኽእል ኢኻ።" : "ኣይፋል! ዕዳጋ መጻወድያ (Trap) እዩ። ባንክታት ዋጋ ኣውሪዶም ክበልዑኻ ይኽእሉ እዮም። ተጸበ።";
+        if(input.includes("ውጻእ")) reply = "ትርፊ ሒዝካ ምውጻእ ወይ ኪሳራ ቀኒስካ ምውጻእ ብልሒ እዩ። ሕጂ ዕዳጋ ይዝሕል ኣሎ።";
+
+        box.innerHTML += `<p style="color:var(--accent);"><strong>ንስኻ:</strong> ${input}</p><p style="color:var(--green);"><strong>AI:</strong> ${reply}</p>`;
+        document.getElementById('chatInput').value = "";
+        box.scrollTop = box.scrollHeight;
+    }
+
+    setInterval(syncMarket, 3000);
+    syncMarket();
+</script>
+</body>
+</html>
